@@ -1,0 +1,27 @@
+# 後続タスク
+
+GitHub Issue 化する前の未着手タスク。Issue を作成したらこのファイルから該当項目を削除する。
+
+## Gmail ラベル検索クエリの表記を実環境で検証し、autoLabel と cleanup で統一する
+
+ラベルを検索クエリに埋め込む書き方が機能ごとに異なる。
+
+- `src/features/autoLabel/rules.ts`: `label:<空白と/を-に置換>`（例 `-label:通知-GitHub`）
+- `src/features/cleanup/logic.ts`: `label:"<name>"`（引用符付き）
+
+空白・`/`・日本語を含むラベル名で、どちらの表記が実際の Gmail 検索に一致するかは未確認。autoLabel の表記が誤っている場合、誤ったラベルは付かないが、除外条件が効かず同じスレッドが毎回再処理される。
+
+- [ ] 実際の Gmail 検索欄で `親/子`・空白入り・日本語ラベルについて両方の表記を試す
+- [ ] 正しい表記に統一し、共通ヘルパーへの切り出しを検討する
+- [ ] テストを実結果に合わせて更新する
+
+## 初回デプロイと実環境での動作確認
+
+README の「初回セットアップ」に沿って確認する。ローカルの `pnpm check` は通過済み。
+
+- [ ] Apps Script API 有効化、`pnpm exec clasp login`、`.clasp.json` 作成
+- [ ] `src/features/autoLabel/config.ts` のサンプルルールを編集する（サンプルは有効状態）
+- [ ] `pnpm push` → GAS エディタで `setupTriggers` を実行・認可し、トリガー3件の登録を確認する
+- [ ] `cleanupMail` の dry-run ログで対象を確認してから `dryRun: false` にする
+- [ ] recurringEvents の必要なルールを有効にし、予定作成と2回目の実行で重複しないことを確認する
+- [ ] GitHub Actions CI の初回実行が通ること（Node 26 / pnpm 12.25.1）
