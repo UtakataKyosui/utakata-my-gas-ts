@@ -23,7 +23,7 @@ README の「初回セットアップ」に沿って確認する。ローカル�
 - [x] `pnpm push`（2026-12-03 実施。clone し直してマニフェストと公開関数 5 つを確認済み）
 - [ ] `src/features/autoLabel/config.ts` にルールを追加する（現在 0 件）
 - [ ] GAS エディタで `setupTriggers` を実行・認可し、トリガー3件の登録を確認する
-- [ ] 旧プロジェクト「Auto Delete Mails」「All Mail from Address」を廃止する（README「旧 GAS プロジェクトの廃止」）
-- [ ] `cleanupMail` の dry-run ログで対象を確認してから `dryRun: false` にする
+- [x] 旧プロジェクト「Auto Delete Mails」「All Mail from Address」を廃止する（README「旧 GAS プロジェクトの廃止」）
+- [x] `cleanupMail` の dry-run ログで対象を確認してから `dryRun: false` にする（2026-12-03 push 済み）
 - [ ] recurringEvents の必要なルールを有効にし、予定作成と2回目の実行で重複しないことを確認する
 - [ ] GitHub Actions CI の初回実行が通ること（Node 26 / pnpm 12.25.1）

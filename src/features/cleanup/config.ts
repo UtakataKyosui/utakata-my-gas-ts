@@ -11,7 +11,7 @@
 import type { CleanupConfig } from './types';
 
 export const CLEANUP_CONFIG: CleanupConfig = {
-  dryRun: true,
+  dryRun: false,
   rules: [
     {
       // 旧 GAS プロジェクト「Auto Delete Mails」(deleteOldEmailsExcludingLabels) から移植。

@@ -90,8 +90,10 @@ describe('resolveConfig', () => {
     expect(c.timeBudgetMs).toBeLessThan(6 * 60 * 1000);
   });
 
-  it('sample config is dry-run', () => {
-    expect(resolveConfig(CLEANUP_CONFIG).dryRun).toBe(true);
+  it('treats only an explicit dryRun: false as a real run', () => {
+    expect(resolveConfig({ rules: [] }).dryRun).toBe(true);
+    expect(resolveConfig({ dryRun: true, rules: [] }).dryRun).toBe(true);
+    expect(resolveConfig({ dryRun: false, rules: [] }).dryRun).toBe(false);
   });
 });
 

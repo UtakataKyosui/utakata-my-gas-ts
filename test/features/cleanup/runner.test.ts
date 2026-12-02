@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CLEANUP_CONFIG } from '../../../src/features/cleanup/config';
 import { cleanupMail, runCleanupWithConfig } from '../../../src/features/cleanup/index';
 import { type MailAdapter, runCleanup, type ThreadLike } from '../../../src/features/cleanup/runner';
 import type { CleanupConfig } from '../../../src/features/cleanup/types';
@@ -164,9 +165,16 @@ describe('cleanupMail (GmailApp stubbed)', () => {
     return { gmail, log };
   }
 
-  it('sample config runs in dry-run and never calls moveThreadsToTrash', () => {
-    const { gmail, log } = stubGas(makeThreads(3));
+  it('shipped config runs without throwing and follows its dryRun setting', () => {
+    const { gmail } = stubGas(makeThreads(3));
     cleanupMail();
+    expect(gmail.search).toHaveBeenCalled();
+    expect(gmail.moveThreadsToTrash).toHaveBeenCalledTimes(CLEANUP_CONFIG.dryRun === false ? 1 : 0);
+  });
+
+  it('shipped rules in dry-run never call moveThreadsToTrash', () => {
+    const { gmail, log } = stubGas(makeThreads(3));
+    runCleanupWithConfig({ ...CLEANUP_CONFIG, dryRun: true });
     expect(gmail.search).toHaveBeenCalled();
     expect(gmail.moveThreadsToTrash).not.toHaveBeenCalled();
     expect(log.mock.calls.some((c) => String(c[0]).includes('[DRY-RUN]'))).toBe(true);
