@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GAS_HANDLERS } from '../scripts/gas-handlers.mjs';
 import * as main from '../src/main';
+import { createFakeScriptApp } from './fakeScriptApp';
 
 describe('src/main.ts', () => {
   afterEach(() => {
@@ -17,7 +18,9 @@ describe('src/main.ts', () => {
   it('can call a handler with GAS globals stubbed', () => {
     const log = vi.fn();
     vi.stubGlobal('Logger', { log });
+    vi.stubGlobal('ScriptApp', createFakeScriptApp().ScriptApp);
     main.setupTriggers();
-    expect(log).toHaveBeenCalledOnce();
+    main.removeTriggers();
+    expect(log).toHaveBeenCalledTimes(2);
   });
 });

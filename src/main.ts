@@ -9,4 +9,4 @@
 export { autoLabelNewMail } from './features/autoLabel/index';
 export { cleanupMail } from './features/cleanup/index';
 export { insertRecurringEvents } from './features/recurringEvents/index';
-export { setupTriggers } from './triggers';
+export { removeTriggers, setupTriggers } from './triggers';
