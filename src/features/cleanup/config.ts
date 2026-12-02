@@ -14,25 +14,32 @@ export const CLEANUP_CONFIG: CleanupConfig = {
   dryRun: true,
   rules: [
     {
-      name: 'Newsletter ラベルで 30 日超',
-      label: 'Newsletter',
+      // 旧 GAS プロジェクト「Auto Delete Mails」(deleteOldEmailsExcludingLabels) から移植。
+      // 1 か月より古いメールのうち、以下のラベルが付いていないものを対象にする。
+      name: '除外ラベル以外で 30 日超',
       olderThanDays: 30,
-    },
-    {
-      name: 'noreply@example.com で 7 日超',
-      from: 'noreply@example.com',
-      olderThanDays: 7,
-    },
-    {
-      name: 'プロモーションの既読で 14 日超',
-      category: 'promotions',
-      readOnly: true,
-      olderThanDays: 14,
-    },
-    {
-      name: '生クエリの例（無効化中）',
-      enabled: false,
-      query: 'subject:"[CI]" from:notifications@github.com older_than:3d',
+      query: [
+        '"Sun Asterisk"',
+        'Fitbit',
+        '楽天カード株式会社',
+        '引っ越し見積り',
+        'サポーターズ[就活]',
+        'PayPay',
+        'Moneytree',
+        'doda新卒エージェント',
+        'Amazon',
+        'Googleサブスク',
+        '三井住友カード',
+        'ルナルナ',
+        'Locca',
+        '北陸電力',
+        'Spir',
+        '三井住友銀行',
+        'ゆうちょ銀行',
+        'しまむら',
+      ]
+        .map((label) => `-label:${label}`)
+        .join(' '),
     },
   ],
 };

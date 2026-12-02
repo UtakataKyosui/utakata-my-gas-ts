@@ -19,6 +19,7 @@ Gmail と Google カレンダーの定型作業を時間主導トリガーで自
 
 - [前提](#前提)
 - [初回セットアップ](#初回セットアップ)
+- [旧 GAS プロジェクトの廃止](#旧-gas-プロジェクトの廃止)
 - [日々の運用](#日々の運用)
 - [機能と設定](#機能と設定)
   - [トリガー（setupTriggers / removeTriggers）](#トリガーsetuptriggers--removetriggers)
@@ -76,8 +77,10 @@ clasp はプロジェクトの devDependency なので、グローバルイン�
 
      `scriptId` を書き換える（GAS エディタの「プロジェクトの設定」→「スクリプト ID」）。`rootDir` は `dist` のままにする。
 
-5. 各機能の設定を自分用に編集する（[機能と設定](#機能と設定)）。特に `src/features/autoLabel/config.ts` のサンプルルールは
-   **有効な状態** なので、トリガー登録前に必ず見直す。
+5. 各機能の設定を自分用に編集する（[機能と設定](#機能と設定)）。初期状態では次のとおりで、トリガーを登録しても意図しない変更は起きない。
+   - `src/features/autoLabel/config.ts`: ルールは 0 件（何もしない）。
+   - `src/features/recurringEvents/config.ts`: サンプルルールはすべて `enabled: false`。
+   - `src/features/cleanup/config.ts`: `dryRun: true`（ログに出すだけ）。
 
 6. 検証してアップロードする。
 
@@ -92,6 +95,31 @@ clasp はプロジェクトの devDependency なので、グローバルイン�
    （Gmail フルアクセス、カレンダー、トリガー管理）。
 
 8. GAS エディタの「トリガー」画面で 3 つのトリガーが登録されたことを確認する。
+
+9. このリポジトリに置き換えた旧 GAS プロジェクトを廃止する（[旧 GAS プロジェクトの廃止](#旧-gas-プロジェクトの廃止)）。
+
+## 旧 GAS プロジェクトの廃止
+
+このリポジトリに置き換えた旧プロジェクトは、手動で削除する（clasp にはプロジェクトを削除するコマンドが無い）。
+
+| 旧プロジェクト        | 内容                                                         | 置き換え先                                           |
+| --------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
+| Auto Delete Mails     | 1 か月より古く、除外ラベルの付いていないメールをゴミ箱へ移動 | `cleanupMail`（ルールは `cleanup/config.ts` に移植） |
+| All Mail from Address | 受信トレイの送信者一覧をログに出力                           | なし（廃止）                                         |
+
+`cleanupMail` は旧 `deleteOldEmailsExcludingLabels` と次の点が異なる。
+
+- スター付き・重要・チャットのスレッドは対象外（旧スクリプトはこれらも移動していた）。
+- 1 回の実行で処理する件数と時間に上限がある。残りは次回の実行で処理する。
+- 既定は dry-run。
+
+手順:
+
+1. GAS エディタの実行ログで `cleanupMail` の dry-run 結果（対象件数と件名）を確認する。
+2. 旧プロジェクトを <https://script.google.com/home> で開き、左メニューの「トリガー」から登録済みのトリガーをすべて削除する。
+3. <https://script.google.com/home> のプロジェクト一覧で、旧プロジェクトの「︙」→「削除」を選ぶ（Google ドライブのゴミ箱に移り、30 日間は復元できる）。
+4. `src/features/cleanup/config.ts` を `dryRun: false` にして `pnpm push` する。旧スクリプトを止めてから
+   この操作をするまでの間は、メールの自動削除が行われない。
 
 ## 日々の運用
 
@@ -222,7 +250,7 @@ export const CLEANUP_CONFIG: CleanupConfig = {
 
 | 機能                    | 既定の状態                     | 有効化前にやること                                               |
 | ----------------------- | ------------------------------ | ---------------------------------------------------------------- |
-| `autoLabelNewMail`      | サンプルルールが **有効**      | `config.ts` のルールを自分用に書き換える（不要なものは削除）     |
+| `autoLabelNewMail`      | ルール 0 件（何もしない）      | `config.ts` の `rules` にルールを追加する                        |
 | `insertRecurringEvents` | サンプルは全て `enabled:false` | ルールを書き、使うものだけ `enabled` を外す／`true` にする       |
 | `cleanupMail`           | `dryRun: true`                 | 数日分の dry-run ログで対象を確認してから `dryRun: false` にする |
 

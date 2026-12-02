@@ -8,16 +8,11 @@ import type { AutoLabelConfig } from './types';
  * - ラベルはスレッド単位で付与される（Gmail の仕様）。
  */
 export const AUTO_LABEL_CONFIG: AutoLabelConfig = {
-  rules: [
-    // GitHub の通知
-    { label: '通知/GitHub', from: 'notifications@github.com' },
-    // 請求書・領収書（件名のいずれかに一致）
-    { label: '経理/請求書', subject: ['請求書', '領収書', 'invoice', 'receipt'] },
-    // 任意の Gmail 検索クエリ（添付付きの PDF）
-    { label: '添付/PDF', query: 'has:attachment filename:pdf' },
-    // 条件の組み合わせ（AND）
-    { label: 'ニュースレター', from: ['newsletter@example.com', 'news@example.org'], query: 'category:promotions' },
-  ],
+  // ルールを追加すると有効になる。書き方の例:
+  //   { label: '通知/GitHub', from: 'notifications@github.com' },
+  //   { label: '経理/請求書', subject: ['請求書', '領収書', 'invoice', 'receipt'] },
+  //   { label: '添付/PDF', query: 'has:attachment filename:pdf' },
+  rules: [],
   lookback: '1d',
   maxThreadsPerRule: 100,
   maxThreadsPerRun: 300,
