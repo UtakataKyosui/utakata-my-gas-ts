@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'rolldown';
+import { defineConfig, type Plugin, type RolldownOptions } from 'rolldown';
+import { GAS_PROJECTS, projectDist, projectEntry, projectManifest } from './scripts/gas-projects.mjs';
 
 /** IIFE の戻り値（エントリの exports）を保持するグローバル変数名。 */
 const GLOBAL_NAME = '_GAS';
@@ -29,8 +30,8 @@ function gasEntryFunctions(): Plugin {
   };
 }
 
-/** appsscript.json マニフェストを dist/ に出力する。 */
-function gasManifest(path = 'appsscript.json'): Plugin {
+/** appsscript.json マニフェストを出力先に並べて出力する。 */
+function gasManifest(path: string): Plugin {
   return {
     name: 'gas-manifest',
     buildStart() {
@@ -44,18 +45,23 @@ function gasManifest(path = 'appsscript.json'): Plugin {
   };
 }
 
-export default defineConfig({
-  input: 'src/main.ts',
-  platform: 'neutral',
-  plugins: [gasEntryFunctions(), gasManifest()],
-  output: {
-    dir: 'dist',
-    entryFileNames: 'Code.js',
-    cleanDir: true,
-    format: 'iife',
-    name: GLOBAL_NAME,
-    exports: 'named',
-    sourcemap: false,
-    minify: false,
-  },
-});
+/** GAS プロジェクトごとに dist/<name>/Code.js と appsscript.json を出力する。 */
+export default defineConfig(
+  GAS_PROJECTS.map(
+    (project): RolldownOptions => ({
+      input: projectEntry(project.name),
+      platform: 'neutral',
+      plugins: [gasEntryFunctions(), gasManifest(projectManifest(project.name))],
+      output: {
+        dir: projectDist(project.name),
+        entryFileNames: 'Code.js',
+        cleanDir: true,
+        format: 'iife',
+        name: GLOBAL_NAME,
+        exports: 'named',
+        sourcemap: false,
+        minify: false,
+      },
+    }),
+  ),
+);

@@ -16,10 +16,10 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm smoke",
-    "push": "pnpm build && pnpm smoke && clasp push --force",
-    "release": "pnpm push && clasp create-version",
-    "open": "clasp open-script",
-    "logs": "clasp tail-logs"
+    "push": "pnpm build && pnpm smoke && node scripts/clasp-each.mjs push --force",
+    "release": "pnpm push && node scripts/clasp-each.mjs create-version",
+    "open": "node scripts/clasp-each.mjs open-script",
+    "logs": "node scripts/clasp-each.mjs tail-logs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

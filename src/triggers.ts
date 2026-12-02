@@ -1,16 +1,10 @@
 /**
- * 時間主導トリガーの（再）登録と削除。スケジュールは ./triggers.config.ts。
+ * 時間主導トリガーの（再）登録と削除。各プロジェクトの src/projects/<name>/main.ts から使う。
  *
- * setupTriggers は冪等: 管理対象ハンドラのトリガーを全て削除してから作り直すので、
+ * setupTriggersWith は冪等: 管理対象ハンドラのトリガーを全て削除してから作り直すので、
  * 何度実行してもハンドラごとに 1 つのトリガーになる。
  */
-import {
-  MANAGED_HANDLERS,
-  TRIGGER_SCHEDULES,
-  type TriggerSchedule,
-  VALID_HOUR_INTERVALS,
-  VALID_MINUTE_INTERVALS,
-} from './triggers.config';
+import { type TriggerSchedule, VALID_HOUR_INTERVALS, VALID_MINUTE_INTERVALS } from './triggers.config';
 
 /** スケジュール設定の検証。問題があればエラーメッセージの配列を返す（空なら OK）。 */
 export function validateSchedules(schedules: readonly TriggerSchedule[], managed: readonly string[]): string[] {
@@ -19,7 +13,7 @@ export function validateSchedules(schedules: readonly TriggerSchedule[], managed
   for (const s of schedules) {
     const where = `schedule "${s.handler}"`;
     if (!managed.includes(s.handler)) {
-      errors.push(`${where}: handler is not in MANAGED_HANDLERS`);
+      errors.push(`${where}: handler is not in the managed handlers`);
     }
     if (seen.has(s.handler)) {
       errors.push(`${where}: duplicated handler`);
@@ -88,7 +82,7 @@ function createTrigger(s: TriggerSchedule): void {
   }
 }
 
-/** 設定を差し替えて実行する（テスト用）。検証に失敗した場合は既存トリガーに触れずに例外を投げる。 */
+/** トリガーを（再）登録する。検証に失敗した場合は既存トリガーに触れずに例外を投げる。 */
 export function setupTriggersWith(schedules: readonly TriggerSchedule[], managed: readonly string[]): void {
   const errors = validateSchedules(schedules, managed);
   if (errors.length > 0) {
@@ -102,13 +96,8 @@ export function setupTriggersWith(schedules: readonly TriggerSchedule[], managed
   );
 }
 
-/** 時間主導トリガーを（再）登録する。GAS エディタから 1 回実行する（初回は認可ダイアログが出る）。 */
-export function setupTriggers(): void {
-  setupTriggersWith(TRIGGER_SCHEDULES, MANAGED_HANDLERS);
-}
-
 /** このプロジェクトに実行ユーザーが登録したトリガーを全て削除する（自動処理の停止用）。 */
-export function removeTriggers(): void {
+export function removeAllTriggers(): void {
   const triggers = ScriptApp.getProjectTriggers();
   for (const t of triggers) ScriptApp.deleteTrigger(t);
   Logger.log(`removeTriggers: deleted ${triggers.length} trigger(s)`);

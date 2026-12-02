@@ -1,34 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GAS_HANDLERS } from '../scripts/gas-handlers.mjs';
 import {
   describeSchedule,
-  removeTriggers,
+  removeAllTriggers,
   selectManagedTriggers,
-  setupTriggers,
   setupTriggersWith,
   validateSchedules,
 } from '../src/triggers';
-import { MANAGED_HANDLERS, TRIGGER_SCHEDULES, type TriggerSchedule } from '../src/triggers.config';
+import type { TriggerSchedule } from '../src/triggers.config';
 import { createFakeScriptApp } from './fakeScriptApp';
+
+const MANAGED = ['autoLabelNewMail', 'insertRecurringEvents', 'cleanupMail'];
+const SCHEDULES: readonly TriggerSchedule[] = [
+  { handler: 'autoLabelNewMail', type: 'everyMinutes', minutes: 10 },
+  { handler: 'insertRecurringEvents', type: 'everyDays', days: 1, atHour: 4 },
+  { handler: 'cleanupMail', type: 'everyDays', days: 1, atHour: 3 },
+];
+const setupTriggers = () => setupTriggersWith(SCHEDULES, MANAGED);
 
 const snapshot = (triggers: readonly { handler: string; calls: readonly string[] }[]) =>
   triggers.map((t) => `${t.handler}:${t.calls.join('.')}`).sort();
-
-describe('triggers.config', () => {
-  it('schedules are valid', () => {
-    expect(validateSchedules(TRIGGER_SCHEDULES, MANAGED_HANDLERS)).toEqual([]);
-  });
-
-  it('every managed handler is a public GAS handler (no typos)', () => {
-    for (const h of MANAGED_HANDLERS) expect(GAS_HANDLERS).toContain(h);
-    for (const s of TRIGGER_SCHEDULES) expect(GAS_HANDLERS).toContain(s.handler);
-  });
-
-  it('does not manage the trigger maintenance handlers themselves', () => {
-    expect(MANAGED_HANDLERS).not.toContain('setupTriggers');
-    expect(MANAGED_HANDLERS).not.toContain('removeTriggers');
-  });
-});
 
 describe('validateSchedules', () => {
   const managed = ['a', 'b'];
@@ -59,7 +49,10 @@ describe('validateSchedules', () => {
       ],
       managed,
     );
-    expect(errors).toEqual(['schedule "x": handler is not in MANAGED_HANDLERS', 'schedule "a": duplicated handler']);
+    expect(errors).toEqual([
+      'schedule "x": handler is not in the managed handlers',
+      'schedule "a": duplicated handler',
+    ]);
   });
 
   it('rejects unknown types', () => {
@@ -70,7 +63,7 @@ describe('validateSchedules', () => {
 
 describe('describeSchedule / selectManagedTriggers', () => {
   it('describes schedules', () => {
-    expect(TRIGGER_SCHEDULES.map(describeSchedule)).toEqual([
+    expect(SCHEDULES.map(describeSchedule)).toEqual([
       'autoLabelNewMail: every 10 min',
       'insertRecurringEvents: every 1 day(s) at 4:00-4:59',
       'cleanupMail: every 1 day(s) at 3:00-3:59',
@@ -88,7 +81,7 @@ describe('describeSchedule / selectManagedTriggers', () => {
   });
 });
 
-describe('setupTriggers / removeTriggers', () => {
+describe('setupTriggersWith / removeAllTriggers', () => {
   const log = vi.fn();
 
   beforeEach(() => {
@@ -124,8 +117,8 @@ describe('setupTriggers / removeTriggers', () => {
     setupTriggers();
 
     expect(snapshot(fake.triggers)).toEqual(first);
-    expect(fake.triggers).toHaveLength(TRIGGER_SCHEDULES.length);
-    expect(fake.deleteTrigger).toHaveBeenCalledTimes(TRIGGER_SCHEDULES.length);
+    expect(fake.triggers).toHaveLength(SCHEDULES.length);
+    expect(fake.deleteTrigger).toHaveBeenCalledTimes(SCHEDULES.length);
   });
 
   it('replaces duplicated/stale managed triggers and keeps unmanaged ones', () => {
@@ -164,12 +157,12 @@ describe('setupTriggers / removeTriggers', () => {
     expect(snapshot(fake.triggers)).toEqual(['a:preexisting']);
   });
 
-  it('removeTriggers deletes every project trigger', () => {
+  it('removeAllTriggers deletes every project trigger', () => {
     const fake = createFakeScriptApp(['myOtherFunction']);
     vi.stubGlobal('ScriptApp', fake.ScriptApp);
     setupTriggers();
 
-    removeTriggers();
+    removeAllTriggers();
 
     expect(fake.triggers).toEqual([]);
     expect(log).toHaveBeenLastCalledWith('removeTriggers: deleted 4 trigger(s)');

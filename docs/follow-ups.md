@@ -22,7 +22,8 @@ README の「初回セットアップ」に沿って確認する。ローカル�
 - [x] Apps Script API 有効化、`pnpm exec clasp login`、`.clasp.json` 作成（新規 standalone プロジェクト `utakata-my-gas-ts`）
 - [x] `pnpm push`（2026-12-03 実施。clone し直してマニフェストと公開関数 5 つを確認済み）
 - [ ] `src/features/autoLabel/config.ts` にルールを追加する（現在 0 件）
-- [ ] GAS エディタで `setupTriggers` を実行・認可し、トリガー3件の登録を確認する
+- [x] 機能ごとに 3 つの Apps Script プロジェクトへ分割して push（2026-12-03。clone し直して公開関数とスコープを確認済み）
+- [ ] autoLabel / recurringEvents / cleanup の各プロジェクトで `setupTriggers` を実行・認可し、トリガーが 1 つずつ登録されたことを確認する（cleanup では統合版の古いトリガーが消えることも確認）
 - [x] 旧プロジェクト「Auto Delete Mails」「All Mail from Address」を廃止する（README「旧 GAS プロジェクトの廃止」）
 - [x] `cleanupMail` の dry-run ログで対象を確認してから `dryRun: false` にする（2026-12-03 push 済み）
 - [ ] recurringEvents の必要なルールを有効にし、予定作成と2回目の実行で重複しないことを確認する
