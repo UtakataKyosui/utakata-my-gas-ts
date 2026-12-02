@@ -1,0 +1,33 @@
+{
+  "name": "utakata-my-gas-ts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "rolldown -c rolldown.config.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "node scripts/smoke.mjs",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm smoke",
+    "push": "pnpm build && pnpm smoke && clasp push --force",
+    "release": "pnpm push && clasp create-version",
+    "open": "clasp open-script",
+    "logs": "clasp tail-logs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@google/clasp": "3.4.1",
+    "@types/google-apps-script": "2.0.18",
+    "@types/node": "^26.6.11",
+    "rolldown": "1.4.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
